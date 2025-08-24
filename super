@@ -1,0 +1,112 @@
+const readline = require('readline');
+
+const rl = readline.createInterface({
+    input: process.stdin,
+    output: process.stdout
+});
+
+function perguntar(pergunta) {
+    return new Promise(resolve => {
+        rl.question(pergunta, resposta => {
+            resolve(resposta);
+        });
+    });
+}
+
+async function cadastrarCarta(numero) {
+    console.log(`\n📇 Cadastro da Carta ${numero}:`);
+    const estado = await perguntar("Estado: ");
+    const codigo = await perguntar("Código da Carta: ");
+    const nome = await perguntar("Nome da Cidade: ");
+    const populacao = parseFloat(await perguntar("População: "));
+    const area = parseFloat(await perguntar("Área (em km²): "));
+    const pib = parseFloat(await perguntar("PIB (em bilhões): "));
+    const pontosTuristicos = parseInt(await perguntar("Nº de Pontos Turísticos: "));
+
+    return {
+        estado,
+        codigo,
+        nome,
+        populacao,
+        area,
+        pib,
+        pontosTuristicos,
+        densidade: populacao / area
+    };
+}
+
+function mostrarCarta(carta) {
+    console.log(`
+🏙️ Cidade: ${carta.nome}
+📍 Estado: ${carta.estado}
+🆔 Código: ${carta.codigo}
+👥 População: ${carta.populacao}
+🌐 Área: ${carta.area} km²
+💰 PIB: ${carta.pib} bilhões
+🏛️ Pontos Turísticos: ${carta.pontosTuristicos}
+📏 Densidade Populacional: ${carta.densidade.toFixed(2)} hab/km²
+    `);
+}
+
+function comparar(cartas, atributo) {
+    const [carta1, carta2] = cartas;
+
+    let resultado;
+
+    if (atributo === "densidade") {
+        if (carta1.densidade < carta2.densidade) {
+            resultado = carta1;
+        } else if (carta2.densidade < carta1.densidade) {
+            resultado = carta2;
+        } else {
+            resultado = null;
+        }
+    } else {
+        if (carta1[atributo] > carta2[atributo]) {
+            resultado = carta1;
+        } else if (carta2[atributo] > carta1[atributo]) {
+            resultado = carta2;
+        } else {
+            resultado = null;
+        }
+    }
+
+    return resultado;
+}
+
+async function main() {
+    console.log("🎴 Bem-vindo ao Super Trunfo - Cidades!");
+
+    const carta1 = await cadastrarCarta(1);
+    const carta2 = await cadastrarCarta(2);
+
+    console.log("\n✅ Cartas cadastradas com sucesso!");
+
+    console.log("\n🃏 Carta 1:");
+    mostrarCarta(carta1);
+    console.log("\n🃏 Carta 2:");
+    mostrarCarta(carta2);
+
+    console.log(`
+📊 Atributos disponíveis para comparação:
+- populacao
+- area
+- pib
+- pontosTuristicos
+- densidade
+`);
+
+    const atributo = await perguntar("Digite o atributo que deseja comparar: ");
+
+    const vencedor = comparar([carta1, carta2], atributo);
+
+    if (vencedor) {
+        console.log(`\n🏆 A carta vencedora é: ${vencedor.nome} (${vencedor.estado}) com base no atributo "${atributo}"!`);
+    } else {
+        console.log("\n🤝 Empate! Ambas as cartas têm o mesmo valor no atributo escolhido.");
+    }
+
+    rl.close();
+}
+
+main();
